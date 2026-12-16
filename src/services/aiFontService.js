@@ -5,9 +5,18 @@
  */
 
 const BASE_URL = (import.meta.env.VITE_AI_FONT_API_URL || '').replace(/\/$/, '');
+const BATCH_SIZE = 5;
 
 function apiUrl(path) {
   return BASE_URL ? `${BASE_URL}${path}` : path;
+}
+
+function chunkChars(chars, size = BATCH_SIZE) {
+  const chunks = [];
+  for (let i = 0; i < chars.length; i += size) {
+    chunks.push(chars.slice(i, i + size));
+  }
+  return chunks;
 }
 
 export async function checkAIHealth() {
@@ -25,19 +34,30 @@ export async function generateAIFontGlyphs({
   fontName,
   style,
   controls,
-  groups,
+  chars,
+  signal,
   onProgress,
+  onBatchSuccess,
 }) {
-  const allGlyphs = {};
-  const totalGroups = groups.length;
+  const batches = chunkChars(chars, BATCH_SIZE);
+  const total = chars.length;
+  let completed = 0;
+  const failedChars = [];
+  let fatalError = null;
 
-  for (let i = 0; i < totalGroups; i++) {
-    const group = groups[i];
+  for (let i = 0; i < batches.length; i++) {
+    if (signal?.aborted) {
+      return { ok: false, cancelled: true, completed, failedChars };
+    }
+
+    const batch = batches[i];
     if (onProgress) {
       onProgress({
-        step: i + 1,
-        total: totalGroups,
-        label: `Generating ${group.label}...`,
+        completed,
+        failed: failedChars.length,
+        remaining: total - completed - failedChars.length,
+        total,
+        currentLabel: batch.join(', '),
       });
     }
 
@@ -46,26 +66,27 @@ export async function generateAIFontGlyphs({
       response = await fetch(apiUrl('/api/ai/generate-font'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal,
         body: JSON.stringify({
           prompt,
           fontName,
           style,
           controls,
-          chars: group.chars,
+          chars: batch,
         }),
       });
-    } catch {
-      return {
-        ok: false,
-        notConfigured: true,
-        message:
-          'Fontify AI backend is not running. Start the server in /server (with GEMINI_API_KEY in server/.env) or use "Draw Your Own Font" to create and export real TTF fonts.',
-      };
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        return { ok: false, cancelled: true, completed, failedChars };
+      }
+      failedChars.push(...batch);
+      fatalError = 'Unable to connect to the AI service. Please try again.';
+      continue;
     }
 
     const data = await response.json().catch(() => ({}));
 
-    if (response.status === 503 || data.notConfigured) {
+    if (response.status === 503 && data.notConfigured) {
       return {
         ok: false,
         notConfigured: true,
@@ -75,16 +96,42 @@ export async function generateAIFontGlyphs({
       };
     }
 
-    if (!response.ok) {
-      throw new Error(data.error || `AI provider returned ${response.status}`);
+    if (response.status === 401 || response.status === 403 || response.status === 404) {
+      return {
+        ok: false,
+        fatal: true,
+        message: data.error || `AI provider error (${response.status}).`,
+      };
     }
 
-    Object.assign(allGlyphs, data.glyphs || {});
+    if (!response.ok) {
+      failedChars.push(...batch);
+      fatalError = data.error || `AI provider returned ${response.status}`;
+      continue;
+    }
+
+    const batchGlyphs = data.glyphs || {};
+    completed += batch.length;
+    if (onBatchSuccess) {
+      onBatchSuccess(batchGlyphs);
+    }
+  }
+
+  if (onProgress) {
+    onProgress({
+      completed,
+      failed: failedChars.length,
+      remaining: 0,
+      total,
+      currentLabel: '',
+    });
   }
 
   return {
-    ok: true,
-    glyphs: allGlyphs,
+    ok: failedChars.length === 0,
+    completed,
+    failedChars,
+    message: fatalError,
   };
 }
 

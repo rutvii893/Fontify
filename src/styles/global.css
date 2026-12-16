@@ -52,7 +52,7 @@
 
 html,
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Boska', 'Inter', Georgia, serif;
   color: var(--deep-purple);
   background-color: var(--bg-white);
   line-height: 1.5;

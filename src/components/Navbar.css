@@ -20,11 +20,11 @@
 .navbar-brand {
   display: flex;
   align-items: center;
-  font-family: 'Poppins', sans-serif;
-  font-weight: 800;
-  font-size: 22px;
+  font-family: 'Britney', 'Poppins', cursive;
+  font-weight: 700;
+  font-size: 26px;
   color: var(--deep-purple);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
 }
 
 .brand-name {

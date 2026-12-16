@@ -6,6 +6,7 @@ import TemplatesPage from './pages/TemplatesPage';
 import MyDesignsPage from './pages/MyDesignsPage';
 import FontStudioPage from './pages/FontStudioPage';
 import MyFontsPage from './pages/MyFontsPage';
+import ExploreFontsPage from './pages/ExploreFontsPage';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
       <Route path="/font-studio" element={<FontStudioPage />} />
       <Route path="/font-studio/:id" element={<FontStudioPage />} />
       <Route path="/fonts" element={<MyFontsPage />} />
+      <Route path="/explore-fonts" element={<ExploreFontsPage />} />
     </Routes>
   );
 }

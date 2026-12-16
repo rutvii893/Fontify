@@ -106,3 +106,23 @@
 .my-font-actions .btn-primary {
   flex: 1;
 }
+
+.fonts-section-block {
+  margin-bottom: 40px;
+}
+
+.fonts-section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--deep-purple);
+  margin-bottom: 16px;
+}
+
+.fonts-section-empty {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding: 18px;
+  background: var(--bg-white);
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius-md);
+}

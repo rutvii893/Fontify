@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Sparkles,
@@ -59,6 +59,8 @@ export default function FontStudioPage() {
   const [aiProgress, setAiProgress] = useState(null);
   const [aiStatus, setAiStatus] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
+  const [failedChars, setFailedChars] = useState([]);
+  const abortRef = useRef(null);
   const [regenLoading, setRegenLoading] = useState(false);
   const [approvedMap, setApprovedMap] = useState({});
 
@@ -135,11 +137,22 @@ export default function FontStudioPage() {
     setActiveChar(ALL_GLYPH_CHARS[nextIdx]);
   };
 
-  const handleAIGenerate = async () => {
-    if (!aiPrompt.trim()) return;
+  const runAIGeneration = async (targetChars = ALL_GLYPH_CHARS) => {
+    if (!aiPrompt.trim() || aiLoading) return;
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setAiLoading(true);
     setAiStatus(null);
-    setAiProgress({ step: 0, total: GLYPH_GROUPS.length, label: 'Starting...' });
+    setFailedChars([]);
+    setAiProgress({
+      completed: 0,
+      failed: 0,
+      remaining: targetChars.length,
+      total: targetChars.length,
+      currentLabel: targetChars.slice(0, 5).join(', '),
+    });
+
     try {
       const res = await generateAIFontGlyphs({
         prompt: aiPrompt,
@@ -151,28 +164,53 @@ export default function FontStudioPage() {
           spacing: letterSpacing,
           personality: aiPersonality,
         },
-        groups: GLYPH_GROUPS,
+        chars: targetChars,
+        signal: controller.signal,
         onProgress: setAiProgress,
+        onBatchSuccess: (batchGlyphs) => {
+          setGlyphs((prev) => ({ ...prev, ...batchGlyphs }));
+          setApprovedMap((prev) => {
+            const next = { ...prev };
+            Object.keys(batchGlyphs).forEach((ch) => {
+              next[ch] = true;
+            });
+            return next;
+          });
+        },
       });
-      if (!res.ok) {
-        setAiStatus({ type: 'info', text: res.message });
-      } else {
-        setGlyphs(res.glyphs);
-        const initialApproved = {};
-        Object.keys(res.glyphs).forEach((ch) => {
-          initialApproved[ch] = true;
+
+      if (res.cancelled) {
+        setAiStatus({
+          type: 'info',
+          text: `Generation cancelled. ${res.completed} characters were saved.`,
         });
-        setApprovedMap(initialApproved);
+      } else if (res.notConfigured || res.fatal) {
+        setAiStatus({ type: 'error', text: res.message });
+      } else if (res.failedChars?.length > 0) {
+        setFailedChars(res.failedChars);
+        setAiStatus({
+          type: 'error',
+          text: `${res.message || 'Some characters failed.'} (${res.completed} saved, ${res.failedChars.length} failed).`,
+        });
+      } else {
         setMode('draw');
-        setAiStatus({ type: 'success', text: 'AI glyphs generated! Review, approve, or edit below.' });
+        setAiStatus({
+          type: 'success',
+          text: `Generated ${res.completed} glyphs! Review, approve, or edit below.`,
+        });
       }
     } catch (err) {
       setAiStatus({ type: 'error', text: err.message || 'Failed to reach AI provider.' });
     } finally {
       setAiLoading(false);
       setAiProgress(null);
+      abortRef.current = null;
     }
   };
+
+  const handleAIGenerate = () => runAIGeneration(ALL_GLYPH_CHARS);
+  const handleRetryFailed = () => runAIGeneration(failedChars);
+  const handleCancelAI = () => abortRef.current?.abort();
 
   const handleRegenerateChar = async () => {
     if (!aiPrompt.trim()) {
@@ -320,10 +358,15 @@ export default function FontStudioPage() {
                 <div className="ai-progress-bar">
                   <div
                     className="ai-progress-fill"
-                    style={{ width: `${(aiProgress.step / aiProgress.total) * 100}%` }}
+                    style={{
+                      width: `${aiProgress.total ? (aiProgress.completed / aiProgress.total) * 100 : 0}%`,
+                    }}
                   />
                 </div>
-                <span>{aiProgress.label} ({aiProgress.step}/{aiProgress.total})</span>
+                <span>
+                  Completed: {aiProgress.completed} / {aiProgress.total} • Failed: {aiProgress.failed} • Remaining: {aiProgress.remaining}
+                  {aiProgress.currentLabel ? ` (${aiProgress.currentLabel})` : ''}
+                </span>
               </div>
             )}
 
@@ -351,6 +394,17 @@ export default function FontStudioPage() {
                 <Sparkles size={16} />
                 {aiLoading ? 'Generating...' : 'Generate Alphabet'}
               </button>
+              {aiLoading && (
+                <button className="btn btn-danger" onClick={handleCancelAI}>
+                  Cancel Generation
+                </button>
+              )}
+              {!aiLoading && failedChars.length > 0 && (
+                <button className="btn btn-secondary" onClick={handleRetryFailed}>
+                  <RefreshCw size={16} />
+                  Retry Failed ({failedChars.length})
+                </button>
+              )}
               <button
                 className="btn btn-secondary"
                 onClick={() => setMode('draw')}

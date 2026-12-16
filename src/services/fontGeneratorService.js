@@ -1,5 +1,5 @@
 import * as opentype from 'opentype.js';
-import { getCustomFonts } from './fontStorageService';
+import { getCustomFonts, getImportedFonts } from './fontStorageService';
 
 const CANVAS_SIZE = 400;
 const BASELINE_Y = 300;
@@ -172,8 +172,25 @@ export async function loadCustomFontIntoDocument(fontProject) {
   }
 }
 
+export async function loadImportedFontIntoDocument(importedFont) {
+  if (!importedFont?.name || !importedFont?.dataUrl) return false;
+  try {
+    const fontFace = new FontFace(importedFont.name, `url(${importedFont.dataUrl})`);
+    await fontFace.load();
+    document.fonts.add(fontFace);
+    return true;
+  } catch (err) {
+    console.error('Failed to load imported font:', importedFont.name, err);
+    return false;
+  }
+}
+
 export async function loadAllCustomFonts() {
   const fonts = getCustomFonts();
-  await Promise.all(fonts.map((f) => loadCustomFontIntoDocument(f)));
+  const imported = getImportedFonts();
+  await Promise.all([
+    ...fonts.map((f) => loadCustomFontIntoDocument(f)),
+    ...imported.map((f) => loadImportedFontIntoDocument(f)),
+  ]);
   return fonts;
 }

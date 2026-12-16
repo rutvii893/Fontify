@@ -11,6 +11,7 @@ export default function Navbar() {
 
   const navLinks = [
     { to: '/', label: 'Home' },
+    { to: '/explore-fonts', label: 'Explore Fonts' },
     { to: '/templates', label: 'Templates' },
     { to: '/font-studio', label: 'Font Studio' },
     { to: '/fonts', label: 'My Fonts' },

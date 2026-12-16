@@ -24,6 +24,9 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { POPULAR_FONTS, FONT_WEIGHTS } from '../data/fonts';
+import { BUILTIN_FONTS } from '../data/fontLibrary';
+import { ensureFontLoaded } from '../services/fontLoaderService';
+import { getImportedFonts } from '../services/fontStorageService';
 import {
   CANVAS_PRESETS,
   SOLID_BACKGROUNDS,
@@ -59,6 +62,7 @@ export default function EditorPage() {
   const [exportOpen, setExportOpen] = useState(false);
   const [showCenterGuide, setShowCenterGuide] = useState({ x: false, y: false });
   const [customFonts, setCustomFonts] = useState([]);
+  const [importedFonts, setImportedFonts] = useState([]);
 
   const { saveSnapshot, undo, redo, canUndo, canRedo, resetHistory } =
     useFabricHistory(fabricRef);
@@ -191,6 +195,7 @@ export default function EditorPage() {
     const loadInitial = async () => {
       const loadedCustom = await loadAllCustomFonts();
       setCustomFonts(loadedCustom);
+      setImportedFonts(getImportedFonts());
       await document.fonts.ready;
       if (id) {
         const saved = getDesignById(id);
@@ -293,10 +298,14 @@ export default function EditorPage() {
     syncSelection();
   };
 
-  const updateActiveProp = (prop, value) => {
+  const updateActiveProp = async (prop, value) => {
     const canvas = fabricRef.current;
     const active = canvas?.getActiveObject();
     if (!active) return;
+
+    if (prop === 'fontFamily') {
+      await ensureFontLoaded(value);
+    }
 
     if (prop === 'hasShadow') {
       active.set(
@@ -540,6 +549,38 @@ export default function EditorPage() {
                     </div>
                   </>
                 )}
+                {importedFonts.length > 0 && (
+                  <>
+                    <h3>Imported Fonts</h3>
+                    <div className="font-list">
+                      {importedFonts.map((imp) => (
+                        <button
+                          key={imp.id}
+                          className={`font-list-item ${selectedProps?.fontFamily === imp.name ? 'active' : ''}`}
+                          style={{ fontFamily: `'${imp.name}', sans-serif` }}
+                          onClick={() => updateActiveProp('fontFamily', imp.name)}
+                        >
+                          <span>{imp.name}</span>
+                          <small>Imported</small>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <h3>Built-in Library</h3>
+                <div className="font-list">
+                  {BUILTIN_FONTS.map((f) => (
+                    <button
+                      key={f.name}
+                      className={`font-list-item ${selectedProps?.fontFamily === f.name ? 'active' : ''}`}
+                      style={{ fontFamily: `'${f.name}', sans-serif` }}
+                      onClick={() => updateActiveProp('fontFamily', f.name)}
+                    >
+                      <span>{f.name}</span>
+                      <small>{f.category}</small>
+                    </button>
+                  ))}
+                </div>
                 <h3>Popular Fonts</h3>
                 <div className="font-list">
                   {POPULAR_FONTS.map((f) => (
