@@ -1,0 +1,108 @@
+.my-fonts-page {
+  min-height: 100vh;
+  background: var(--bg-lavender-soft);
+}
+
+.my-fonts-main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+.my-fonts-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
+.empty-fonts {
+  background: var(--bg-white);
+  border: 1px dashed #D8CEF0;
+  border-radius: var(--radius-xl);
+  padding: 64px 24px;
+  text-align: center;
+  max-width: 520px;
+  margin: 40px auto;
+}
+
+.empty-fonts h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--deep-purple);
+  margin-bottom: 8px;
+}
+
+.empty-fonts p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.my-fonts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 24px;
+}
+
+.my-font-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.my-font-preview {
+  height: 140px;
+  background: var(--bg-lavender);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  color: var(--deep-purple);
+  padding: 16px;
+}
+
+.my-font-body {
+  padding: 16px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.my-font-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.my-font-title-row h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--deep-purple);
+  cursor: pointer;
+}
+
+.glyph-count-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-light);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.my-font-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.my-font-actions .btn-primary {
+  flex: 1;
+}
