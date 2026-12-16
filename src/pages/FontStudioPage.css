@@ -273,8 +273,18 @@
   padding: 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-light);
+  background-color: var(--bg-white);
+  color: var(--deep-purple);
+  caret-color: var(--primary);
   font-size: 15px;
   resize: vertical;
+}
+
+.ai-prompt-input::placeholder,
+.ai-control-field input::placeholder,
+.sample-text-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
 }
 
 .ai-prompt-input:focus {
@@ -360,7 +370,16 @@
   border-radius: 8px;
   border: 1px solid var(--border-light);
   font-size: 14px;
-  background: var(--bg-white);
+  background-color: var(--bg-white);
+  color: var(--deep-purple);
+  caret-color: var(--primary);
+}
+
+.ai-control-field select:focus,
+.ai-control-field input[type='text']:focus,
+.sample-text-input:focus {
+  outline: none;
+  border-color: var(--primary);
 }
 
 .ai-control-field input[type='range'] {
