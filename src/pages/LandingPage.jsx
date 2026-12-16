@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import ShaderBackground from '../components/ShaderBackground';
+import TemplateCarousel from '../components/TemplateCarousel';
 import { POPULAR_FONTS } from '../data/fonts';
 import './LandingPage.css';
 
@@ -196,6 +197,25 @@ export default function LandingPage() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Sliding Template Gallery */}
+      <section className="section-white">
+        <div className="section-container">
+          <div className="section-header-row">
+            <div>
+              <h2 className="section-title">Template Gallery</h2>
+              <p className="section-subtitle">
+                Hover to pause, swipe, or click any layout to customize it in the studio.
+              </p>
+            </div>
+            <Link to="/templates" className="btn btn-secondary">
+              View All Templates
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+          <TemplateCarousel />
         </div>
       </section>
 

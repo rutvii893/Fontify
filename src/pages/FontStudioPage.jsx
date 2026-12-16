@@ -362,7 +362,16 @@ export default function FontStudioPage() {
             {aiStatus && (
               <div className={`ai-status-banner ${aiStatus.type}`}>
                 <Info size={18} />
-                <span>{aiStatus.text}</span>
+                <span style={{ flex: 1 }}>{aiStatus.text}</span>
+                {aiStatus.type === 'error' && (
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    onClick={handleAIGenerate}
+                    disabled={aiLoading}
+                  >
+                    <RefreshCw size={14} /> Retry
+                  </button>
+                )}
               </div>
             )}
           </div>
