@@ -10,6 +10,10 @@
 
 ---
 
+- **Live Frontend**: [https://fontify-beige.vercel.app/](https://fontify-beige.vercel.app/)
+- **Repository**: [https://github.com/rutvii893/Fontify](https://github.com/rutvii893/Fontify)
+- **Status**: Frontend is deployed on Vercel. AI font generation requires the Express backend to be deployed on Render and connected via `VITE_AI_FONT_API_URL`.
+
 ## Table of Contents
 
 - [Overview](#overview)
@@ -144,19 +148,38 @@ Get a `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/).
 
 ---
 
-## Production Deployment (Netlify + Render/Railway)
+## Production Deployment (Vercel + Render)
 
-### Frontend on Netlify
-- **Build command**: `npm run build`
-- **Publish directory**: `dist`
-- **SPA Routing**: Configured via `public/_redirects` (`/* /index.html 200`) and `netlify.toml`.
-- Set `VITE_AI_FONT_API_URL` in Netlify's Environment Variables to your deployed backend URL.
+### Frontend Deployment – Vercel
+1. Import `https://github.com/rutvii893/Fontify` into Vercel.
+2. **Framework Preset**: Vite
+3. **Build Command**: `npm run build`
+4. **Output Directory**: `dist`
+5. Add Environment Variable:
+   - `VITE_AI_FONT_API_URL=https://YOUR-RENDER-BACKEND-URL`
+6. Redeploy after saving environment variables. SPA routing is handled by `vercel.json`.
 
-### Backend on Render / Railway
-- Deploy the `server/` directory as a Node.js web service.
-- Start command: `npm start`
-- Set `GEMINI_API_KEY`, `FRONTEND_URL` (your Netlify URL), and `PORT`.
-- Verify health endpoint: `GET /api/health`.
+### Backend Deployment – Render
+1. Create a **Web Service** on Render connected to `https://github.com/rutvii893/Fontify`.
+2. **Root Directory**: `server`
+3. **Runtime**: Node.js
+4. **Build Command**: `npm install`
+5. **Start Command**: `npm start`
+6. Add Environment Variables:
+   - `GEMINI_API_KEY=your_actual_gemini_api_key`
+   - `FRONTEND_URL=https://fontify-beige.vercel.app`
+   - `PORT=3001`
+7. Copy your Render service URL (e.g. `https://fontify-ai.onrender.com`) into Vercel's `VITE_AI_FONT_API_URL`.
+8. Verify health endpoint: `GET /api/health`.
+
+---
+
+## CI/CD (GitHub Actions)
+
+- **Workflow**: `.github/workflows/ci.yml` triggers on `push` and `pull_request` to `main`.
+- **Frontend Job**: Runs `npm ci` and `npm run build` on Node.js 20 LTS.
+- **Backend Job**: Runs `npm ci`, `node --check index.js`, and `npm test` in `server/` without requiring live Gemini API keys.
+- **Automatic Deployments**: Vercel automatically deploys `main` (and PR previews), and Render auto-deploys `server/` from `main`. Check workflow status under the **Actions** tab on GitHub.
 
 ---
 

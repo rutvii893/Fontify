@@ -1,10 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { fileURLToPath } from 'url';
 
 dotenv.config();
 
-const app = express();
+export const app = express();
 const PORT = process.env.PORT || 3001;
 
 const allowedOrigins = process.env.FRONTEND_URL
@@ -19,7 +20,7 @@ app.use(
 );
 app.use(express.json({ limit: '2mb' }));
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 function buildGlyphPrompt({ prompt, fontName, style, controls, chars }) {
   const { thickness = 16, roundness = 70, spacing = 0, personality = 'friendly' } = controls || {};
@@ -58,6 +59,7 @@ async function callGemini(promptText) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     const err = new Error('GEMINI_API_KEY is not configured on the server.');
+    err.status = 503;
     err.code = 'NOT_CONFIGURED';
     throw err;
   }
@@ -76,14 +78,27 @@ async function callGemini(promptText) {
   });
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Gemini API error (${res.status}): ${text.slice(0, 200)}`);
+    const errBody = await res.text();
+    console.error(`Gemini API failed with status ${res.status} for model ${GEMINI_MODEL}`);
+    const err = new Error(
+      res.status === 404
+        ? `Gemini model "${GEMINI_MODEL}" or endpoint not found (404).`
+        : res.status === 401 || res.status === 403
+        ? 'Gemini API authentication or permission failed.'
+        : res.status === 429
+        ? 'Gemini API rate limit or quota exceeded. Please try again later.'
+        : `Gemini API error (${res.status}): ${errBody.slice(0, 160)}`
+    );
+    err.status = res.status;
+    throw err;
   }
 
   const data = await res.json();
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) {
-    throw new Error('Empty response from Gemini API.');
+    const err = new Error('Empty response from Gemini API.');
+    err.status = 502;
+    throw err;
   }
 
   return JSON.parse(rawText);
@@ -92,7 +107,7 @@ async function callGemini(promptText) {
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
-    provider: 'Google Gemini (gemini-2.5-flash)',
+    provider: `Google Gemini (${GEMINI_MODEL})`,
     aiConfigured: Boolean(process.env.GEMINI_API_KEY),
   });
 });
@@ -100,34 +115,32 @@ app.get('/api/health', (req, res) => {
 app.post('/api/ai/generate-font', async (req, res) => {
   try {
     const { prompt, fontName, style, controls, chars } = req.body || {};
-    if (!prompt || !Array.isArray(chars) || chars.length === 0) {
-      return res.status(400).json({ error: 'prompt and chars[] are required.' });
+    if (!prompt || typeof prompt !== 'string' || !prompt.trim() || !Array.isArray(chars) || chars.length === 0) {
+      return res.status(400).json({ ok: false, error: 'A non-empty prompt and chars[] array are required.' });
     }
 
-    const promptText = buildGlyphPrompt({ prompt, fontName, style, controls, chars });
+    const promptText = buildGlyphPrompt({ prompt: prompt.trim(), fontName, style, controls, chars });
     const parsed = await callGemini(promptText);
     res.json({ ok: true, glyphs: parsed.glyphs || {} });
   } catch (err) {
-    if (err.code === 'NOT_CONFIGURED') {
-      return res.status(503).json({
-        ok: false,
-        notConfigured: true,
-        error: err.message,
-      });
-    }
-    res.status(500).json({ ok: false, error: err.message });
+    const status = err.status || 500;
+    res.status(status).json({
+      ok: false,
+      notConfigured: err.code === 'NOT_CONFIGURED',
+      error: err.message,
+    });
   }
 });
 
 app.post('/api/ai/regenerate-glyph', async (req, res) => {
   try {
     const { prompt, fontName, style, controls, char } = req.body || {};
-    if (!prompt || !char) {
-      return res.status(400).json({ error: 'prompt and char are required.' });
+    if (!prompt || typeof prompt !== 'string' || !prompt.trim() || !char) {
+      return res.status(400).json({ ok: false, error: 'A non-empty prompt and char are required.' });
     }
 
     const promptText = buildGlyphPrompt({
-      prompt,
+      prompt: prompt.trim(),
       fontName,
       style,
       controls,
@@ -137,17 +150,18 @@ app.post('/api/ai/regenerate-glyph', async (req, res) => {
     const glyph = parsed?.glyphs?.[char] || null;
     res.json({ ok: true, char, glyph });
   } catch (err) {
-    if (err.code === 'NOT_CONFIGURED') {
-      return res.status(503).json({
-        ok: false,
-        notConfigured: true,
-        error: err.message,
-      });
-    }
-    res.status(500).json({ ok: false, error: err.message });
+    const status = err.status || 500;
+    res.status(status).json({
+      ok: false,
+      notConfigured: err.code === 'NOT_CONFIGURED',
+      error: err.message,
+    });
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Fontify AI Server running on http://localhost:${PORT}`);
-});
+const isMain = process.argv[1] === fileURLToPath(import.meta.url);
+if (isMain) {
+  app.listen(PORT, () => {
+    console.log(`Fontify AI Server running on http://localhost:${PORT}`);
+  });
+}
