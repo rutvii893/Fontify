@@ -68,7 +68,50 @@
 .navbar-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+.palette-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--bg-lavender);
+  border: 1px solid var(--border-light);
+}
+
+.palette-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transition: transform var(--transition);
+}
+
+.palette-dot:hover {
+  transform: scale(1.18);
+}
+
+.palette-dot.active {
+  outline: 2px solid var(--deep-purple);
+  outline-offset: 2px;
+}
+
+.theme-toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-lavender);
+  border: 1px solid var(--border-light);
+  color: var(--deep-purple);
+  transition: all var(--transition);
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--primary);
 }
 
 .mobile-menu-btn {

@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Type, Menu, X, Plus } from 'lucide-react';
+import { Type, Menu, X, Sparkles, Sun, Moon } from 'lucide-react';
+import { useTheme, PALETTES } from '../context/ThemeContext';
 import './Navbar.css';
 
 export default function Navbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { theme, toggleTheme, paletteId, setPaletteId } = useTheme();
 
   const navLinks = [
     { to: '/', label: 'Home' },
     { to: '/templates', label: 'Templates' },
     { to: '/font-studio', label: 'Font Studio' },
     { to: '/fonts', label: 'My Fonts' },
-    { to: '/designs', label: 'My Designs' },
+    { to: '/editor', label: 'Editor' },
   ];
 
   return (
@@ -38,10 +40,32 @@ export default function Navbar() {
         </nav>
 
         <div className="navbar-actions">
-          <Link to="/editor" className="btn btn-primary btn-sm">
-            <Plus size={16} />
-            Create Design
+          <div className="palette-dots" title="Switch colour palette">
+            {PALETTES.map((p) => (
+              <button
+                key={p.id}
+                className={`palette-dot ${paletteId === p.id ? 'active' : ''}`}
+                style={{ backgroundColor: p.primary }}
+                onClick={() => setPaletteId(p.id)}
+                aria-label={`Use ${p.name} palette`}
+              />
+            ))}
+          </div>
+
+          <button
+            className="theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          >
+            {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+          </button>
+
+          <Link to="/font-studio" className="btn btn-primary btn-sm">
+            <Sparkles size={15} />
+            Create Your Font
           </Link>
+
           <button
             className="mobile-menu-btn"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -65,12 +89,12 @@ export default function Navbar() {
             </Link>
           ))}
           <Link
-            to="/editor"
+            to="/font-studio"
             className="btn btn-primary"
             onClick={() => setMobileOpen(false)}
           >
-            <Plus size={16} />
-            Create Design
+            <Sparkles size={16} />
+            Create Your Font
           </Link>
         </div>
       )}

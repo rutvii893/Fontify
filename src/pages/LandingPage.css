@@ -5,14 +5,135 @@
 }
 
 .hero-section {
-  padding: 72px 24px 84px;
-  background: radial-gradient(circle at 50% 0%, #F5F1FC 0%, #FFFFFF 70%);
+  position: relative;
+  overflow: hidden;
+  padding: 84px 24px 96px;
   text-align: center;
 }
 
+.shader-canvas,
+.shader-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .hero-container {
+  position: relative;
+  z-index: 1;
   max-width: 960px;
   margin: 0 auto;
+}
+
+.specimen-label {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.animated-specimen {
+  animation: fadeSlideUp 0.5s ease;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.showcase-grid,
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+.showcase-card,
+.step-card {
+  background: var(--bg-lavender-soft);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.showcase-card:hover,
+.step-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.showcase-tag,
+.step-num {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+
+.step-num {
+  font-size: 22px;
+}
+
+.showcase-card h3,
+.step-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--deep-purple);
+  margin-bottom: 8px;
+}
+
+.showcase-card p,
+.step-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.final-cta-section {
+  padding: 72px 24px;
+  background: var(--bg-white);
+}
+
+.final-cta-card {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 56px 32px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-lavender);
+  border: 1px solid var(--border-light);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.final-cta-card h2 {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 700;
+  color: var(--deep-purple);
+  max-width: 560px;
+}
+
+.footer-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .hero-badge {
