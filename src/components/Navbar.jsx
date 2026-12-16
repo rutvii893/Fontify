@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Type, Menu, X, Sparkles, Sun, Moon } from 'lucide-react';
+import { Menu, X, Sparkles, Sun, Moon } from 'lucide-react';
 import { useTheme, PALETTES } from '../context/ThemeContext';
 import './Navbar.css';
 
@@ -21,9 +21,6 @@ export default function Navbar() {
     <header className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="navbar-brand">
-          <span className="brand-icon">
-            <Type size={18} strokeWidth={2.5} />
-          </span>
           <span className="brand-name">Fontify</span>
         </Link>
 

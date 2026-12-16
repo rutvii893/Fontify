@@ -402,9 +402,6 @@ export default function EditorPage() {
       <header className="editor-topbar">
         <div className="topbar-left">
           <Link to="/" className="editor-logo" title="Back to Home">
-            <span className="brand-icon">
-              <Type size={16} strokeWidth={2.5} />
-            </span>
             <span className="logo-text">Fontify</span>
           </Link>
           <input

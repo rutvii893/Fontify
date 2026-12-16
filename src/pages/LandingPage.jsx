@@ -287,9 +287,6 @@ export default function LandingPage() {
       <footer className="landing-footer">
         <div className="footer-inner">
           <div className="footer-brand">
-            <span className="brand-icon">
-              <Type size={16} strokeWidth={2.5} />
-            </span>
             <span>Fontify — Creative Typography Studio</span>
           </div>
           <div className="footer-links">

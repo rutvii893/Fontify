@@ -20,11 +20,15 @@
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 20px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
   color: var(--deep-purple);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+}
+
+.brand-name {
+  color: var(--deep-purple);
 }
 
 .brand-icon {
