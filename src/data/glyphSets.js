@@ -29,6 +29,19 @@ export const AI_FONT_STYLES = [
   'Cartoon',
   'Gothic',
   'Experimental',
+  'Bubble',
+  'Water',
+  'Liquid Glass',
+];
+
+export const VISUAL_EFFECTS = [
+  'None',
+  'Glossy',
+  'Transparent Water',
+  'Bubble Glass',
+  'Liquid Glass',
+  'Jelly',
+  'Chrome',
 ];
 
 export const AI_FONT_SUGGESTIONS = [

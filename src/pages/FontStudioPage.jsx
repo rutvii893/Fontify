@@ -21,6 +21,7 @@ import {
   ALL_GLYPH_CHARS,
   AI_FONT_SUGGESTIONS,
   AI_FONT_STYLES,
+  VISUAL_EFFECTS,
 } from '../data/glyphSets';
 import { getCustomFontById, saveCustomFont } from '../services/fontStorageService';
 import {
@@ -40,23 +41,29 @@ export default function FontStudioPage() {
   const [fontId, setFontId] = useState(
     () => id || `font_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
   );
-  const [fontName, setFontName] = useState('My Custom Font');
-  const [mode, setMode] = useState('draw'); // 'draw' | 'ai'
+  const [fontName, setFontName] = useState('Bubble Splash');
+  const [mode, setMode] = useState('ai'); // 'draw' | 'ai'
   const [activeGroup, setActiveGroup] = useState('uppercase');
   const [activeChar, setActiveChar] = useState('A');
   const [glyphs, setGlyphs] = useState({});
   const [letterSpacing, setLetterSpacing] = useState(0);
-  const [sampleText, setSampleText] = useState('Hello Fontify 123!');
+  const [sampleText, setSampleText] = useState('BUBBLE SPLASH');
+  const [previewBg, setPreviewBg] = useState('checker'); // 'light' | 'dark' | 'checker'
+  const [previewZoom, setPreviewZoom] = useState(1);
   const [fontLoaded, setFontLoaded] = useState(false);
   const [fontVersion, setFontVersion] = useState(0);
   const [saveMsg, setSaveMsg] = useState('');
 
-  // AI state
+  // AI & Visual Effect state
   const [aiPrompt, setAiPrompt] = useState('');
-  const [aiStyle, setAiStyle] = useState('Handwritten');
-  const [aiThickness, setAiThickness] = useState(16);
-  const [aiRoundness, setAiRoundness] = useState(75);
-  const [aiPersonality, setAiPersonality] = useState('Friendly & Playful');
+  const [aiStyle, setAiStyle] = useState('Cute');
+  const [aiThickness, setAiThickness] = useState(8); // 1..10
+  const [aiRoundness, setAiRoundness] = useState(10); // 1..10
+  const [aiPersonality, setAiPersonality] = useState(9); // 1..10
+  const [visualEffect, setVisualEffect] = useState('Transparent Water');
+  const [transparency, setTransparency] = useState(85); // 0..100
+  const [highlightIntensity, setHighlightIntensity] = useState(90); // 0..100
+  const [bubbleIntensity, setBubbleIntensity] = useState(80); // 0..100
   const [aiProgress, setAiProgress] = useState(null);
   const [aiStatus, setAiStatus] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -75,6 +82,16 @@ export default function FontStudioPage() {
         setGlyphs(existing.glyphs || {});
         setLetterSpacing(existing.metrics?.letterSpacing || 0);
         setMode(existing.method === 'ai' ? 'ai' : 'draw');
+        if (existing.settings) {
+          setAiStyle(existing.settings.aiStyle || 'Cute');
+          setAiThickness(existing.settings.aiThickness ?? 8);
+          setAiRoundness(existing.settings.aiRoundness ?? 10);
+          setAiPersonality(existing.settings.aiPersonality ?? 9);
+          setVisualEffect(existing.settings.visualEffect || 'Transparent Water');
+          setTransparency(existing.settings.transparency ?? 85);
+          setHighlightIntensity(existing.settings.highlightIntensity ?? 90);
+          setBubbleIntensity(existing.settings.bubbleIntensity ?? 80);
+        }
       }
     }
   }, [id]);
@@ -82,13 +99,36 @@ export default function FontStudioPage() {
   const buildProjectObject = useCallback(
     () => ({
       id: fontId,
-      name: fontName.trim() || 'My Custom Font',
+      name: fontName.trim() || 'Bubble Splash',
       method: mode,
       metrics: { letterSpacing },
+      settings: {
+        aiStyle,
+        aiThickness,
+        aiRoundness,
+        aiPersonality,
+        visualEffect,
+        transparency,
+        highlightIntensity,
+        bubbleIntensity,
+      },
       glyphs,
     }),
-    [fontId, fontName, mode, letterSpacing, glyphs]
+    [fontId, fontName, mode, letterSpacing, aiStyle, aiThickness, aiRoundness, aiPersonality, visualEffect, transparency, highlightIntensity, bubbleIntensity, glyphs]
   );
+
+  const handleResetSettings = () => {
+    setFontName('Bubble Splash');
+    setAiStyle('Cute');
+    setAiThickness(8);
+    setAiRoundness(10);
+    setAiPersonality(9);
+    setVisualEffect('Transparent Water');
+    setTransparency(85);
+    setHighlightIntensity(90);
+    setBubbleIntensity(80);
+    setSampleText('BUBBLE SPLASH');
+  };
 
   // Live-compile & load font into document.fonts whenever glyphs or name change
   useEffect(() => {
@@ -171,10 +211,10 @@ export default function FontStudioPage() {
         fontName,
         style: aiStyle,
         controls: {
-          thickness: aiThickness,
-          roundness: aiRoundness,
+          thickness: Math.round(6 + aiThickness * 2.2),
+          roundness: aiRoundness * 10,
           spacing: letterSpacing,
-          personality: aiPersonality,
+          personality: `${aiPersonality}/10`,
         },
         chars: targetChars,
         signal: controller.signal,
@@ -237,10 +277,10 @@ export default function FontStudioPage() {
         fontName,
         style: aiStyle,
         controls: {
-          thickness: aiThickness,
-          roundness: aiRoundness,
+          thickness: Math.round(6 + aiThickness * 2.2),
+          roundness: aiRoundness * 10,
           spacing: letterSpacing,
-          personality: aiPersonality,
+          personality: `${aiPersonality}/10`,
         },
         char: activeChar,
       });
@@ -327,42 +367,144 @@ export default function FontStudioPage() {
               onChange={(e) => setAiPrompt(e.target.value)}
             />
 
-            <div className="ai-controls-grid">
-              <div className="ai-control-field">
-                <label>Font Style</label>
-                <select value={aiStyle} onChange={(e) => setAiStyle(e.target.value)}>
-                  {AI_FONT_STYLES.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
+            <div className="font-settings-panel">
+              <div className="font-settings-header">
+                <h3>Font Settings</h3>
+                <button className="btn btn-ghost btn-sm" onClick={handleResetSettings}>
+                  Reset Settings
+                </button>
               </div>
-              <div className="ai-control-field">
-                <label>Personality</label>
+
+              <div className="ai-controls-grid">
+                <div className="ai-control-field">
+                  <label>Font Name</label>
+                  <input
+                    type="text"
+                    value={fontName}
+                    onChange={(e) => setFontName(e.target.value)}
+                  />
+                </div>
+                <div className="ai-control-field">
+                  <label>Font Style</label>
+                  <select value={aiStyle} onChange={(e) => setAiStyle(e.target.value)}>
+                    {AI_FONT_STYLES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="ai-control-field">
+                  <label>Thickness ({aiThickness} / 10)</label>
+                  <input
+                    type="range"
+                    min={1}
+                    max={10}
+                    value={aiThickness}
+                    onChange={(e) => setAiThickness(Number(e.target.value))}
+                  />
+                </div>
+                <div className="ai-control-field">
+                  <label>Roundness ({aiRoundness} / 10)</label>
+                  <input
+                    type="range"
+                    min={1}
+                    max={10}
+                    value={aiRoundness}
+                    onChange={(e) => setAiRoundness(Number(e.target.value))}
+                  />
+                </div>
+                <div className="ai-control-field">
+                  <label>Personality ({aiPersonality} / 10)</label>
+                  <input
+                    type="range"
+                    min={1}
+                    max={10}
+                    value={aiPersonality}
+                    onChange={(e) => setAiPersonality(Number(e.target.value))}
+                  />
+                </div>
+                <div className="ai-control-field">
+                  <label>Visual Effect</label>
+                  <select value={visualEffect} onChange={(e) => setVisualEffect(e.target.value)}>
+                    {VISUAL_EFFECTS.map((ef) => (
+                      <option key={ef} value={ef}>{ef}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="ai-control-field">
+                  <label>Transparency ({transparency}%)</label>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={transparency}
+                    onChange={(e) => setTransparency(Number(e.target.value))}
+                  />
+                </div>
+                <div className="ai-control-field">
+                  <label>Highlight Intensity ({highlightIntensity}%)</label>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={highlightIntensity}
+                    onChange={(e) => setHighlightIntensity(Number(e.target.value))}
+                  />
+                </div>
+                <div className="ai-control-field">
+                  <label>Bubble Intensity ({bubbleIntensity}%)</label>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={bubbleIntensity}
+                    onChange={(e) => setBubbleIntensity(Number(e.target.value))}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Live Bubbly Water / Visual Effect Preview */}
+            <div className="live-effect-preview-card">
+              <div className="preview-controls-bar">
                 <input
                   type="text"
-                  value={aiPersonality}
-                  onChange={(e) => setAiPersonality(e.target.value)}
+                  className="sample-text-input"
+                  value={sampleText}
+                  onChange={(e) => setSampleText(e.target.value)}
+                  placeholder="BUBBLE SPLASH"
                 />
+                <div className="preview-bg-pills">
+                  {['light', 'dark', 'checker'].map((bg) => (
+                    <button
+                      key={bg}
+                      className={`group-tab ${previewBg === bg ? 'active' : ''}`}
+                      onClick={() => setPreviewBg(bg)}
+                    >
+                      {bg}
+                    </button>
+                  ))}
+                </div>
+                <div className="preview-zoom-row">
+                  <button className="btn btn-secondary btn-sm" onClick={() => setPreviewZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(1))))}>-</button>
+                  <span>{Math.round(previewZoom * 100)}%</span>
+                  <button className="btn btn-secondary btn-sm" onClick={() => setPreviewZoom((z) => Math.min(1.8, Number((z + 0.1).toFixed(1))))}>+</button>
+                </div>
               </div>
-              <div className="ai-control-field">
-                <label>Thickness ({aiThickness}px)</label>
-                <input
-                  type="range"
-                  min={8}
-                  max={28}
-                  value={aiThickness}
-                  onChange={(e) => setAiThickness(Number(e.target.value))}
-                />
-              </div>
-              <div className="ai-control-field">
-                <label>Roundness ({aiRoundness}%)</label>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={aiRoundness}
-                  onChange={(e) => setAiRoundness(Number(e.target.value))}
-                />
+
+              <div className={`effect-stage bg-${previewBg}`}>
+                <div
+                  key={fontVersion}
+                  className={`effect-text effect-${visualEffect.toLowerCase().replace(/\s+/g, '-')}`}
+                  style={{
+                    fontFamily: fontLoaded ? `'${fontName}', sans-serif` : 'sans-serif',
+                    transform: `scale(${previewZoom})`,
+                    '--ef-alpha': (100 - transparency * 0.65) / 100,
+                    '--ef-highlight': highlightIntensity / 100,
+                    '--ef-bubble': bubbleIntensity / 100,
+                  }}
+                >
+                  {sampleText || 'BUBBLE SPLASH'}
+                </div>
               </div>
             </div>
 
