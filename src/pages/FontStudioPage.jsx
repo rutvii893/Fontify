@@ -48,6 +48,7 @@ export default function FontStudioPage() {
   const [letterSpacing, setLetterSpacing] = useState(0);
   const [sampleText, setSampleText] = useState('Hello Fontify 123!');
   const [fontLoaded, setFontLoaded] = useState(false);
+  const [fontVersion, setFontVersion] = useState(0);
   const [saveMsg, setSaveMsg] = useState('');
 
   // AI state
@@ -61,6 +62,7 @@ export default function FontStudioPage() {
   const [aiLoading, setAiLoading] = useState(false);
   const [failedChars, setFailedChars] = useState([]);
   const abortRef = useRef(null);
+  const activeGenIdRef = useRef(null);
   const [regenLoading, setRegenLoading] = useState(false);
   const [approvedMap, setApprovedMap] = useState({});
 
@@ -94,7 +96,10 @@ export default function FontStudioPage() {
     const timer = setTimeout(async () => {
       const proj = buildProjectObject();
       const ok = await loadCustomFontIntoDocument(proj);
-      if (!cancelled) setFontLoaded(ok);
+      if (!cancelled) {
+        setFontLoaded(ok);
+        if (ok) setFontVersion((v) => v + 1);
+      }
     }, 350);
     return () => {
       cancelled = true;
@@ -137,10 +142,17 @@ export default function FontStudioPage() {
     setActiveChar(ALL_GLYPH_CHARS[nextIdx]);
   };
 
-  const runAIGeneration = async (targetChars = ALL_GLYPH_CHARS) => {
+  const runAIGeneration = async (targetChars = ALL_GLYPH_CHARS, isFresh = true) => {
     if (!aiPrompt.trim() || aiLoading) return;
+    const genId = `gen_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    activeGenIdRef.current = genId;
     const controller = new AbortController();
     abortRef.current = controller;
+
+    if (isFresh) {
+      setGlyphs({});
+      setApprovedMap({});
+    }
 
     setAiLoading(true);
     setAiStatus(null);
@@ -168,6 +180,7 @@ export default function FontStudioPage() {
         signal: controller.signal,
         onProgress: setAiProgress,
         onBatchSuccess: (batchGlyphs) => {
+          if (activeGenIdRef.current !== genId) return;
           setGlyphs((prev) => ({ ...prev, ...batchGlyphs }));
           setApprovedMap((prev) => {
             const next = { ...prev };
@@ -208,8 +221,8 @@ export default function FontStudioPage() {
     }
   };
 
-  const handleAIGenerate = () => runAIGeneration(ALL_GLYPH_CHARS);
-  const handleRetryFailed = () => runAIGeneration(failedChars);
+  const handleAIGenerate = () => runAIGeneration(ALL_GLYPH_CHARS, true);
+  const handleRetryFailed = () => runAIGeneration(failedChars, false);
   const handleCancelAI = () => abortRef.current?.abort();
 
   const handleRegenerateChar = async () => {
@@ -524,6 +537,7 @@ export default function FontStudioPage() {
               />
 
               <div
+                key={fontVersion}
                 className="specimen-preview-box"
                 style={{
                   fontFamily: fontLoaded ? `'${fontName}', sans-serif` : 'sans-serif',

@@ -160,6 +160,13 @@ export async function loadCustomFontIntoDocument(fontProject) {
   if (glyphCount === 0) return false;
 
   try {
+    // Remove any previously cached FontFace with the same family name so new glyphs render immediately
+    for (const face of Array.from(document.fonts)) {
+      const cleanFamily = face.family.replace(/^["']|["']$/g, '');
+      if (cleanFamily === fontProject.name) {
+        document.fonts.delete(face);
+      }
+    }
     const buffer = generateTTFArrayBuffer(fontProject);
     const fontFace = new FontFace(fontProject.name, buffer);
     await fontFace.load();
