@@ -140,12 +140,26 @@ export async function callGemini(
   }
 }
 
-app.get('/api/health', (req, res) => {
-  res.json({
+app.get('/api/health', async (req, res) => {
+  const aiConfigured = Boolean(process.env.GEMINI_API_KEY);
+  const base = {
     ok: true,
     provider: `Google Gemini (${GEMINI_MODEL})`,
-    aiConfigured: Boolean(process.env.GEMINI_API_KEY),
-  });
+    model: GEMINI_MODEL,
+    aiConfigured,
+  };
+
+  if (req.query.check === 'gemini' && aiConfigured) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}?key=${process.env.GEMINI_API_KEY}`;
+      const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      return res.json({ ...base, geminiReachable: r.ok, geminiStatus: r.status });
+    } catch {
+      return res.json({ ...base, geminiReachable: false, geminiStatus: 503 });
+    }
+  }
+
+  res.json(base);
 });
 
 app.post('/api/ai/generate-font', async (req, res) => {

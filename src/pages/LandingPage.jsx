@@ -89,24 +89,20 @@ export default function LandingPage() {
           </div>
 
           <h1 className="hero-title">
-            Your Imagination. Your Letters. Your Font.
+            Typography <span className="hero-gradient-text">Without Limits.</span>
           </h1>
 
           <p className="hero-subtitle">
-            Create extraordinary typography with AI-powered font generation and your own creative handwriting.
+            Create custom fonts with AI, design beautiful typography and turn your imagination into something you can use.
           </p>
 
           <div className="hero-cta">
             <Link to="/font-studio" className="btn btn-primary btn-lg">
               <Sparkles size={18} />
-              Create with AI
+              Create Your Font
             </Link>
-            <Link to="/font-studio" className="btn btn-secondary btn-lg">
-              <PenTool size={18} />
-              Draw Your Font
-            </Link>
-            <Link to="/editor" className="btn btn-ghost btn-lg hero-ghost-btn">
-              Explore Editor
+            <Link to="/templates" className="btn btn-secondary btn-lg">
+              Explore Templates
               <ArrowRight size={18} />
             </Link>
           </div>
@@ -139,7 +135,7 @@ export default function LandingPage() {
       </section>
 
       {/* Product Showcase */}
-      <section className="section-white">
+      <section className="section-showcase">
         <div className="section-container">
           <div className="section-header">
             <h2 className="section-title">From Idea to Real Typeface</h2>

@@ -52,12 +52,23 @@
 
 html,
 body {
-  font-family: 'Boska', 'Inter', Georgia, serif;
+  font-family: 'Satoshi', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 400;
   color: var(--deep-purple);
   background-color: var(--bg-white);
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1 {
+  font-family: 'Clash Display', 'Poppins', sans-serif;
+  font-weight: 700;
+}
+
+h2, h3, .section-title, .page-title {
+  font-family: 'Clash Display', 'Poppins', sans-serif;
+  font-weight: 600;
 }
 
 a {
