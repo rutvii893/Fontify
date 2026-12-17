@@ -37,6 +37,7 @@ import { getDesignById, saveDesign } from '../services/storageService';
 import { loadAllCustomFonts } from '../services/fontGeneratorService';
 import { useFabricHistory } from '../hooks/useFabricHistory';
 import ExportModal from '../components/editor/ExportModal';
+import ThreeDTextModal from '../components/editor/ThreeDTextModal';
 import './EditorPage.css';
 
 export default function EditorPage() {
@@ -60,6 +61,7 @@ export default function EditorPage() {
   const [layers, setLayers] = useState([]);
   const [saveStatus, setSaveStatus] = useState('');
   const [exportOpen, setExportOpen] = useState(false);
+  const [threeDOpen, setThreeDOpen] = useState(false);
   const [showCenterGuide, setShowCenterGuide] = useState({ x: false, y: false });
   const [customFonts, setCustomFonts] = useState([]);
   const [importedFonts, setImportedFonts] = useState([]);
@@ -389,6 +391,22 @@ export default function EditorPage() {
     saveSnapshot();
   };
 
+  const handleAdd3DImage = async (dataUrl) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const img = await fabric.FabricImage.fromURL(dataUrl);
+    img.set({
+      left: canvas.getWidth() / 2,
+      top: canvas.getHeight() / 2,
+      originX: 'center',
+      originY: 'center',
+    });
+    img.scaleToWidth(Math.min(540, canvas.getWidth() * 0.65));
+    canvas.add(img);
+    canvas.setActiveObject(img);
+    canvas.renderAll();
+  };
+
   const handleSave = () => {
     const canvas = fabricRef.current;
     if (!canvas) return;
@@ -465,6 +483,10 @@ export default function EditorPage() {
         </div>
 
         <div className="topbar-right">
+          <button className="btn btn-secondary btn-sm" onClick={() => setThreeDOpen(true)}>
+            <Sparkles size={15} />
+            3D Effects
+          </button>
           <Link to="/designs" className="btn btn-ghost btn-sm">
             My Designs
           </Link>
@@ -941,6 +963,14 @@ export default function EditorPage() {
         canvas={fabricRef.current}
         canvasSize={canvasSize}
         designName={designName}
+      />
+
+      <ThreeDTextModal
+        isOpen={threeDOpen}
+        onClose={() => setThreeDOpen(false)}
+        initialText={fabricRef.current?.getActiveObject()?.text || 'Fontify'}
+        initialFont={selectedProps?.fontFamily || 'Poppins'}
+        onAddToCanvas={handleAdd3DImage}
       />
     </div>
   );
